@@ -34,7 +34,7 @@ As for Docker bundled distribution, an additional workflow named "[docker-build]
 ![2-1-1-flow](images/2-1-1-flow.png)
 
 
-|<div style="width:1000px">Jenkins Workflow<div/>	|Duration	|AWS Resources	|<div style="width:1000px">Additonal Resources<div/>	|
+|<div style="width:1200px">Jenkins Workflow<div/>	|Duration	|AWS Resources	|<div style="width:1200px">Additonal Resources<div/>	|
 |---	|---	|---	|---	|
 |[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|depend on child workflows	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge	|Individual Component Repos (GitHub)	|
 |[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br><br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br><br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;mac1metal<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br>Signing Key / Process (AWS Services)	|
