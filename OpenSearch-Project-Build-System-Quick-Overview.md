@@ -37,7 +37,7 @@ As for Docker bundled distribution, an additional workflow named "[docker-build]
 |Jenkins Workflow	|Duration	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
 |[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|child workflows	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge	|Individual Component Repos (GitHub)	|
-|[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br><br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br><br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;mac1metal<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br><br>Signing Key / Process (AWS Services)	|
+|[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br><br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br><br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;mac1metal<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br><br>Signing Key / Process (AWS Services)	|
 |[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|10min-240min<br>depend on runs	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 |[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)	|5min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 
@@ -83,34 +83,25 @@ The distribution-build workflows have options to automatically trigger the above
 
 
 
-### **2.1.3 Benchmark Group**
+#### **2.1.3 Benchmark Group**
 
 This group consists of the workflow that run Performance Benchmark test for the OpenSearch Core, utilizing [opensearch-benchmark](https://github.com/opensearch-project/opensearch-benchmark) (a macro-benchmarking framework), and its corresponding plugins in the future.
 
-**2.1.3.1 Benchmark-test
-**
+##### **2.1.3.1 Benchmark-test**
 The “[benchmark-test](https://build.ci.opensearch.org/job/benchmark-test/)” workflow involves two main actions. Firstly, it clones the [opensearch-cluster-cdk](https://github.com/opensearch-project/opensearch-cluster-cdk) repository and sets up EC2 instances / servers using the provided user parameters. Once this setup is complete, it downloads a tarball artifact with the specified version onto the provisioned EC2 instance and deploys it as a complete OpenSearch cluster.
-
 
 Once the cluster is up online and in a green state, the workflow utilizes the `opensearch-benchmark` tool on the Jenkins Agent (container). This tool then downloads benchmark workload files and initiates the sending of workloads to the cluster. The tool monitors the cluster's responses to these calls, and collects data on index and query performance/latency.
 
 A comprehensive report is generated and stored for later analysis. Once completed, the data is made available on the [benchmarks page](https://opensearch.org/benchmarks)of the official [opensearch.org](http://opensearch.org/) website for the community to review and check.
 
-[Image: image.png]
 
-[Image: image.png]
+![2-1-3-benchmark-page](images/2-1-3-benchmark-page.png)
+![2-1-3-flow](images/2-1-3-flow.png)
 
 
-
-|Jenkins Workflow	|**Duration**	|AWS Resources	|Additonal Resources	|
+|Jenkins Workflow	|Duration	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
-|[benchmark-test](https://build.ci.opensearch.org/job/benchmark-test/)	|30min-120min	|S3
-EC2
-  m52xlarge (8cpu/32g total, 4cpu/16g per executor)
-VPC
-Cloudwatch	|[opensearch-cluster-cdk](https://github.com/opensearch-project/opensearch-cluster-cdk) (GitHub)
-[opensearch-benchmark](https://github.com/opensearch-project/opensearch-benchmark) (GitHub)
-[opensearch-benchmark](https://pypi.org/project/opensearch-benchmark/) (PyPI)	|
+|[benchmark-test](https://build.ci.opensearch.org/job/benchmark-test/)	|30min-120min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>VPC<br>Cloudwatch	|[opensearch-cluster-cdk](https://github.com/opensearch-project/opensearch-cluster-cdk) (GitHub)<br><br>[opensearch-benchmark](https://github.com/opensearch-project/opensearch-benchmark) (GitHub)<br><br>[opensearch-benchmark](https://pypi.org/project/opensearch-benchmark/) (PyPI)	|
 
 ### **2.1.4 Gradle-Check Group**
 
