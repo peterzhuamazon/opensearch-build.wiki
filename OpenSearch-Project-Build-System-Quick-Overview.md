@@ -1,4 +1,4 @@
-### 1. Build System
+## 1. Build System
 
 The OpenSearch Project has implemented automated build system to manage the complete lifecycle of its public released products and their corresponding artifacts. This build system functions as a continuous integration and continuous deployment (CI/CD) system, initiating the generation of artifacts, and automatically executing tests for each build. Subsequently, automated promotion workflows ensure the shipment of final products to target public distribution channels for users to access, including Docker / ECR, Amazon Simple Storage Service (Amazon S3), Maven, and many more third party services.
 
@@ -7,7 +7,7 @@ The **infrastructure** of the build system is implemented using the AWS Cloud De
 The **automation scripts** of the build system are developed using Python, Groovy, and Shell. These scripts are responsible for executing actual workflows on the infrastructure created with CDK. The code is open-source and accessible to the public in the [opensearch-build](https://github.com/opensearch-project/opensearch-build) and [opensearch-build-libraries](https://github.com/opensearch-project/opensearch-build-libraries) repositories. Users have the flexibility to utilize the code for replicating workflows on their own infrastructure / server setups, or utilizing our pre-made [Docker CI Images](https://hub.docker.com/r/opensearchstaging/ci-runner/tags?page=1&ordering=last_updated). They can follow the requirements and tutorials outlined in the [README](https://github.com/opensearch-project/opensearch-build/blob/main/README.md) for easy on-boarding process. 
 
 
-### 2. Release Type
+## 2. Release Type
 
 In the OpenSearch Project, there are two types of releases: **Bundled Distribution Release** and **Standalone Component Release**. The former primarily focuses on the OpenSearch and OpenSearch-Dashboards products, bundling the core engine component with all related plugins into a all-in-one type of artifact. The latter involves standalone components such as [opensearch-java](https://github.com/opensearch-project/opensearch-java), [opensearch-js](https://github.com/opensearch-project/opensearch-js), and other related drivers, which can be released independently without any other dependencies.
 
@@ -16,19 +16,19 @@ The **Bundled Distribution Release** primarily relies on the Jenkins cluster in 
 The **Standalone Component Release**, on the other hand, primarily utilizes GitHub Actions. It either directly builds and releases from GitHub Runner or calls a GitHub Webhook to initiate a workflow on Jenkins to accomplish the task.
 
 
-#### **2.1 Bundled Distribution Release**
+### **2.1 Bundled Distribution Release**
 
-##### **2.1.1 Build Group**
+#### **2.1.1 Build Group**
 
 This group consists of workflows that clone, build, assemble, and store OpenSearch/OpenSearch-Dashboards and its related plugin artifacts in one take.
 
-###### **2.1.1.1 Check-for-build**
+##### **2.1.1.1 Check-for-build**
 The "[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)" workflow is used to periodically check out the latest change in opensearch-project repositories and is usually set to trigger every 60 minutes. It compares the head commit of the given branch in all component repositories with the stored caches on the staging S3 bucket. If any discrepancies are identified, it would then trigger the build/assemble workflows, specifically the “[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)” and “[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)” workflows. 
 
-###### **2.1.1.2 Distribution-build-opensearch / Distribution-build-opensearch-dashboards**
+##### **2.1.1.2 Distribution-build-opensearch / Distribution-build-opensearch-dashboards**
 These two workflows start by cloning the repository of each component (including core engine and related plugins), compiling the source code, and storing temporary individual artifacts for future use. After the completion of all builds, the assemble process follows, installing all presented plugin artifacts on top of the core artifact, and archiving the final result into the corresponding final bundled distribution artifact, such as TAR, DEB/RPM, or ZIP. Subsequently, these final artifacts are permanently stored in the staging S3 bucket, allowing later access through CloudFront URLs linked with Route53 DNS.
 
-###### **2.1.1.3 Docker-build and Docker-scan**
+##### **2.1.1.3 Docker-build and Docker-scan**
 As for Docker bundled distribution, an additional workflow named "[docker-build](https://build.ci.opensearch.org/job/docker-build/)" comes into play. This workflow specifically utilizes the TAR distribution bundled artifacts to generate Docker Images. By the last few stages of the “[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)” and “[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)” workflows, the "[docker-build](https://build.ci.opensearch.org/job/docker-build/)" workflow starts by pulling linux base OS images for multiple architectures, extracting the TAR artifacts, copying necessary configuration files, generating multi-arch images with docker buildx toolset, and pushing them to the staging DockerHub registry as release candidates. It will then be followed by "[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)", a workflow to run security scanning for possible vulnerabilities with the Trivy tool. The results of the scan are then reported back in both TXT and JSON format.
 
 ![2-1-1-flow](images/2-1-1-flow.png)
@@ -38,7 +38,7 @@ As for Docker bundled distribution, an additional workflow named "[docker-build]
 |--------------------------------------------------------	|---	|---	|------------------------------------------	|
 |[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|child workflows	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge	|Individual Component Repos (GitHub)	|
 |[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br><br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br><br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;mac1metal<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br>Signing Key / Process (AWS Services)	|
-|[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|About 10min-240min, depend on runs	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
+|[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|About 10min-240min<br>depend on runs	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 |[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)	|5min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 
 
