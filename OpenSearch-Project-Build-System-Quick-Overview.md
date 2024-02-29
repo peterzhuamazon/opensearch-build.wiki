@@ -22,41 +22,27 @@ The **Standalone Component Release**, on the other hand, primarily utilizes GitH
 
 This group consists of workflows that clone, build, assemble, and store OpenSearch/OpenSearch-Dashboards and its related plugin artifacts in one take.
 
-**2.1.1.1 Check-for-build**
+###### **2.1.1.1 Check-for-build**
 The "[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)" workflow is used to periodically check out the latest change in opensearch-project repositories and is usually set to trigger every 60 minutes. It compares the head commit of the given branch in all component repositories with the stored caches on the staging S3 bucket. If any discrepancies are identified, it would then trigger the build/assemble workflows, specifically the “[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)” and “[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)” workflows. 
 
-**2.1.1.2 Distribution-build-opensearch / Distribution-build-opensearch-dashboards**
+###### **2.1.1.2 Distribution-build-opensearch / Distribution-build-opensearch-dashboards**
 These two workflows start by cloning the repository of each component (including core engine and related plugins), compiling the source code, and storing temporary individual artifacts for future use. After the completion of all builds, the assemble process follows, installing all presented plugin artifacts on top of the core artifact, and archiving the final result into the corresponding final bundled distribution artifact, such as TAR, DEB/RPM, or ZIP. Subsequently, these final artifacts are permanently stored in the staging S3 bucket, allowing later access through CloudFront URLs linked with Route53 DNS.
 
-**2.1.1.3 Docker-build and Docker-scan**
+###### **2.1.1.3 Docker-build and Docker-scan**
 As for Docker bundled distribution, an additional workflow named "[docker-build](https://build.ci.opensearch.org/job/docker-build/)" comes into play. This workflow specifically utilizes the TAR distribution bundled artifacts to generate Docker Images. By the last few stages of the “[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)” and “[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)” workflows, the "[docker-build](https://build.ci.opensearch.org/job/docker-build/)" workflow starts by pulling linux base OS images for multiple architectures, extracting the TAR artifacts, copying necessary configuration files, generating multi-arch images with docker buildx toolset, and pushing them to the staging DockerHub registry as release candidates. It will then be followed by "[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)", a workflow to run security scanning for possible vulnerabilities with the Trivy tool. The results of the scan are then reported back in both TXT and JSON format.
 
 ![2-1-1-flow](images/2-1-1-flow.png)
 
 
-|Jenkins Workflow	|**Duration**	|AWS Resources	|Additonal Resources	|
+|Jenkins Workflow	|Duration (minutes)	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
-|[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|depend on child	|S3
-EC2
-  c54xlarge (16cpu/32g total, 4cpu/8g per executor)	|Individual Component Repos (GitHub)	|
+|[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|depend on child	|S3<br>EC2<br>  c54xlarge (16cpu/32g total, 4cpu/8g per executor)	|Individual Component Repos (GitHub)	|
 |[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)
 [distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)
 [publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3
-EC2
-  c54xlarge (16cpu/32g total, 4cpu/8g per executor)
-  c6g4xlarge (16cpu/32g total, 4cpu/8g per executor)
-  mac1metal (12cpu/32g total, 2cpu/5.333g per executor)
-Cloudfront
-Lambda
-Secret Manager	|Individual Component Repos  (GitHub)
-Signing Key / Process (AWS Services)	|
-|[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|About 10min-240min, depend on runs	|S3
-EC2
-  m52xlarge (8cpu/32g total & per executor)
-CloudFront
-Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
-|[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)	|5min	|EC2
-  m52xlarge (8cpu/32g total & per executor)	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
+EC2<br>  c54xlarge (16cpu/32g total, 4cpu/8g per executor)<br>  c6g4xlarge (16cpu/32g total, 4cpu/8g per executor)<br>  mac1metal (12cpu/32g total, 2cpu/5.333g per executor)<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br>Signing Key / Process (AWS Services)	|
+|[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|About 10min-240min, depend on runs	|S3<br>EC2<br>  m52xlarge (8cpu/32g total & per executor)<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
+|[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)	|5min	|EC2<br>  m52xlarge (8cpu/32g total & per executor)	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 
 
 
