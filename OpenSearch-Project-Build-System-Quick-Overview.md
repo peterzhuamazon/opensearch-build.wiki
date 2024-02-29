@@ -37,10 +37,7 @@ As for Docker bundled distribution, an additional workflow named "[docker-build]
 |Jenkins Workflow	|Duration (minutes)	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
 |[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|depend on child	|S3<br>EC2<br>  c54xlarge (16cpu/32g total, 4cpu/8g per executor)	|Individual Component Repos (GitHub)	|
-|[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)
-[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)
-[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3
-EC2<br>  c54xlarge (16cpu/32g total, 4cpu/8g per executor)<br>  c6g4xlarge (16cpu/32g total, 4cpu/8g per executor)<br>  mac1metal (12cpu/32g total, 2cpu/5.333g per executor)<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br>Signing Key / Process (AWS Services)	|
+|[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>  c54xlarge (16cpu/32g total, 4cpu/8g per executor)<br>  c6g4xlarge (16cpu/32g total, 4cpu/8g per executor)<br>  mac1metal (12cpu/32g total, 2cpu/5.333g per executor)<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br>Signing Key / Process (AWS Services)	|
 |[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|About 10min-240min, depend on runs	|S3<br>EC2<br>  m52xlarge (8cpu/32g total & per executor)<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 |[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)	|5min	|EC2<br>  m52xlarge (8cpu/32g total & per executor)	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 
