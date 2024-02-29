@@ -35,19 +35,19 @@ As for Docker bundled distribution, an additional workflow named "[docker-build]
 
 
 |Jenkins Workflow	|Duration	|AWS Resources	|Additonal Resources	|
-|--------------------------------------------------------	|---	|---	|------------------------------------------	|
+|---	|---	|---	|---	|
 |[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|child workflows	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge	|Individual Component Repos (GitHub)	|
-|[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br><br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br><br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;mac1metal<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br>Signing Key / Process (AWS Services)	|
-|[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|About 10min-240min<br>depend on runs	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
+|[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br><br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br><br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;mac1metal<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br><br>Signing Key / Process (AWS Services)	|
+|[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|10min-240min<br>depend on runs	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 |[docker-scan](https://build.ci.opensearch.org/job/docker-scan/)	|5min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
 
 
 
-##### **2.1.2 Test Group**
+#### **2.1.2 Test Group**
 
 This group consists of workflows that run backward-compatibility test (bwcTest) and integration test (integTest) for the OpenSearch and OpenSearch-Dashboards related plugin artifacts in parallel stages.
 
-###### **2.1.2.1 Backward-compatibility test(s)**
+##### **2.1.2.1 Backward-compatibility test(s)**
 The “[bwc-test](https://build.ci.opensearch.org/job/bwc-test/)” and the “[bwc-test-opensearch-dashboards](https://build.ci.opensearch.org/job/bwc-test-opensearch-dashboards/)” workflows are designed to perform backward-compatibility tests for each new release. We follow SemVar guidelines to make sure that minor / patch releases do not introduce backward incompatible changes. We perform two types of bwctests on our build system, based on the setups and test cases of each individual component repository:
 
 
@@ -63,14 +63,14 @@ The “[bwc-test](https://build.ci.opensearch.org/job/bwc-test/)” and the “[
     * Ensure no mixed versions on the nodes
     * Perform tests against the cluster
 
-###### **2.1.2.2 Integ-test**
+##### **2.1.2.2 Integ-test**
 The “[integ-test](https://build.ci.opensearch.org/job/integ-test/)” and the “[integ-test-opensearch-dashboards](https://build.ci.opensearch.org/job/integ-test-opensearch-dashboards/)” workflows are designed to execute component / plugin specific integration tests on the build system. For OpenSearch plugins, the “[integ-test](https://build.ci.opensearch.org/job/integ-test/)” workflow initially retrieves the relevant bundled distribution artifacts built with the  “[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)” and “[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)”, workflows from the staging S3 bucket. It will then deploy an OpenSearch / OpenSearch-Dashboards cluster with the artifacts on the build system agents with docker container through EC2 instances, serving as the test cluster. Subsequently, it clones all plugin repositories using Git and concurrently executes the `integTest` task defined in the `build.gradle` config file through `Gradle` build tool. The results and logs of the tests are gathered and stored back in the staging S3 bucket for future use.
 
 
-###### **2.1.2.3 Integ-test-opensearch-dashboards**
+##### **2.1.2.3 Integ-test-opensearch-dashboards**
 For OpenSearch-Dashboards plugins, the “[integ-test-opensearch-dashboards](https://build.ci.opensearch.org/job/integ-test-opensearch-dashboards/)” workflow similarly retrieves the bundled distribution artifacts and uploads test results to the staging S3 bucket. The difference is that OpenSearch-Dashboards integTest clones the “[opensearch-dashboards-functional-test](https://github.com/opensearch-project/opensearch-dashboards-functional-test) (functional-test repo)” repository instead of individual plugin repository. This is due to OpenSearch-Dashboards plugins utilize `Cypress` as the front-end test framework, and the functional-test repo consists of all the plugins' test cases.
 
-###### **2.1.2.4 Trigger Methods**
+##### **2.1.2.4 Trigger Methods**
 The distribution-build workflows have options to automatically trigger the above two test workflows, right after the bundled distribution artifacts are built and stored to staging S3 bucket. Alternatively, users have the flexibility to manually trigger the test workflows on demand during the release process.
 
 ![2-1-2-flow](images/2-1-2-flow.png)
@@ -78,8 +78,8 @@ The distribution-build workflows have options to automatically trigger the above
 |Jenkins Workflow	|Duration	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
 |<img width=1000/> | | |<img width=1000/>
-|[bwc-test](https://build.ci.opensearch.org/job/bwc-test/)<br><br>[bwc-test-opensearch-dashboards](https://build.ci.opensearch.org/job/bwc-test-opensearch-dashboards/)	|30-60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;CloudFront	|Product Core Repositories (GitHub)<br>Individual Component Repositories (GitHub)	|
-|[integ-test](https://build.ci.opensearch.org/job/integ-test/)<br><br>[integ-test-opensearch-dashboards](https://build.ci.opensearch.org/job/integ-test-opensearch-dashboards/)	|60-100min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c6g4xlarge<br>CloudFront	|Individual Component Repositories  (GitHub)<br>[opensearch-dashboards-functional-test](https://github.com/opensearch-project/opensearch-dashboards-functional-test) (GitHub)	|
+|[bwc-test](https://build.ci.opensearch.org/job/bwc-test/)<br><br>[bwc-test-opensearch-dashboards](https://build.ci.opensearch.org/job/bwc-test-opensearch-dashboards/)	|30-60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c6g4xlarge<br>CloudFront	|Product Core Repositories (GitHub)<br><br>Individual Component Repositories (GitHub)	|
+|[integ-test](https://build.ci.opensearch.org/job/integ-test/)<br><br>[integ-test-opensearch-dashboards](https://build.ci.opensearch.org/job/integ-test-opensearch-dashboards/)	|60-100min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c6g4xlarge<br>CloudFront	|Individual Component Repositories  (GitHub)<br><br>[opensearch-dashboards-functional-test](https://github.com/opensearch-project/opensearch-dashboards-functional-test) (GitHub)	|
 
 
 
