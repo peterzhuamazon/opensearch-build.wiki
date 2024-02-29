@@ -120,7 +120,7 @@ The aforementioned GitHub Action periodically checks the status of the "[gradle-
 
 |Jenkins Workflow	|**Duration**	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
-|[gradle-check](https://build.ci.opensearch.org/job/gradle-check/)	|60-80min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m58xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c524xlarge<br>Secret Manager	|[OpenSearch Core](https://github.com/opensearch-project/OpenSearch)	|
+|[gradle-check](https://build.ci.opensearch.org/job/gradle-check/)	|60-80min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m58xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c524xlarge<br>Secret Manager	|[OpenSearch Core](https://github.com/opensearch-project/OpenSearch) (GitHub)	|
 
 
 
@@ -151,7 +151,7 @@ The "[publish-to-maven](https://build.ci.opensearch.org/job/publish-to-maven/)" 
 |Jenkins Workflow	|**Duration**	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
 |[distribution-promote-artifacts](https://build.ci.opensearch.org/job/distribution-promote-artifacts/)<br><br>[distribution-promote-repos](https://build.ci.opensearch.org/job/distribution-promote-repos/)<br><br>[distribution-promotion](https://build.ci.opensearch.org/job/distribution-promotion/)<br><br>[distribution-validation](https://build.ci.opensearch.org/job/distribution-validation/)	|5-15min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>Cloudfront<br>Lambda<br>Secret Manager<br>Route53<br>&nbsp;&nbsp;&nbsp;&nbsp;opensearch.org	|Signing Key / Process	|
-|[docker-copy](https://build.ci.opensearch.org/job/docker-copy/)<br><br>[docker-promotion](https://build.ci.opensearch.org/job/docker-promotion/)	|5-10min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>Secret Manager<br>ECR<br>&nbsp;&nbsp;&nbsp;&nbsp;https://gallery.ecr.aws/opensearchproject/opensearch<br>&nbsp;&nbsp;&nbsp;&nbsp;https://gallery.ecr.aws/opensearchproject/opensearch-dashboards	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)<br><br>[opensearchproject](https://hub.docker.com/u/opensearchproject) (DockerHub)	|
+|[docker-copy](https://build.ci.opensearch.org/job/docker-copy/)<br><br>[docker-promotion](https://build.ci.opensearch.org/job/docker-promotion/)	|5-10min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>Secret Manager<br>ECR<br>&nbsp;&nbsp;&nbsp;&nbsp;opensearchproject/opensearch<br>&nbsp;&nbsp;&nbsp;&nbsp;opensearchproject/opensearch-dashboards	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)<br><br>[opensearchproject](https://hub.docker.com/u/opensearchproject) (DockerHub)	|
 |[publish-to-maven](https://build.ci.opensearch.org/job/publish-to-maven/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>Lambda<br>Secret Manager	|Sonatype / Maven Central<br><br>Signing Key / Process	|
 
 
