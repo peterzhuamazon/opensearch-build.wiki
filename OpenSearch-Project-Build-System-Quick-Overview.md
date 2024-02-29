@@ -124,72 +124,43 @@ The aforementioned GitHub Action periodically checks the status of the "[gradle-
 
 
 
-### **2.1.5 Promotion Group**
+#### **2.1.5 Promotion Group**
 
 This group consists of workflows that responsible for promoting and releasing production-grade artifacts, for OpenSearch and OpenSearch-Dashboards, across various distributions and corresponding release channels.
 
-**2.1.5.2 Distribution-Promotion
+##### **2.1.5.2 Distribution-Promotion
 **
 The "[distribution-promotion](https://build.ci.opensearch.org/job/distribution-promotion/)" workflow serves as the main trigger for two other workflows: "[distribution-promote-artifacts](https://build.ci.opensearch.org/job/distribution-promote-artifacts/)" for bundled distribution artifacts and "[distribution-promote-repos](https://build.ci.opensearch.org/job/distribution-promote-repos/)" for package repositories.
 
-**2.1.5.3 Distribution-promote-artifacts**
+##### **2.1.5.3 Distribution-promote-artifacts**
 The "[distribution-promote-artifacts](https://build.ci.opensearch.org/job/distribution-promote-artifacts/)" workflow is used to publish Linux TAR, Linux DEB, Linux RPM, and Windows ZIP distribution. The workflow first retrieves the corresponding artifacts located on staging S3 bucket, and put to subfolders to organize accordingly. The artifacts will then get signed by creating a PGP detached signature, through AWS Lambda functions. A SHA512 checksum file will also get created for each artifacts, and saved for later use. After all of these actions, all the files will be will then be uploaded to production S3 bucket to be accessed by community through CloudFront URLs.
 
-**2.1.5.4 Distribution-promote-repos**
+##### **2.1.5.4 Distribution-promote-repos**
 The "[distribution-promote-repos](https://build.ci.opensearch.org/job/distribution-promote-repos/)" workflow is similar to "[distribution-promote-artifacts](https://build.ci.opensearch.org/job/distribution-promote-artifacts/)", with a focus on publishing both the Debian-based APT repository and the RedHat-based YUM repository, using the same Linux DEB and Linux RPM artifacts above. Furthermore, APT repository is generated using `aptly`, while YUM repository is created through `createrepo`. Subsequently, both repositories are uploaded to the same production S3 bucket, allowing for access in a similar manner.
 
-**2.1.5.5 Docker-promotion and Docker-copy**
+##### **2.1.5.5 Docker-promotion and Docker-copy**
 The "[docker-promotion](https://build.ci.opensearch.org/job/docker-promotion/)" workflow is similar to the "[distribution-promotion](https://build.ci.opensearch.org/job/distribution-promotion/)" workflow, serves as the main trigger for multiple "[docker-copy](https://build.ci.opensearch.org/job/docker-copy/)" workflows, in order to promote docker release images from staging registry to production Docker Hub / Amazon ECR registries, for OpenSearch and OpenSearch-Dashboards.
 
-**2.1.5.6 Publish-to-maven**
+##### **2.1.5.6 Publish-to-maven**
 The "[publish-to-maven](https://build.ci.opensearch.org/job/publish-to-maven/)" workflow initiates by fetching all maven artifacts from the staging S3 bucket. Subsequently, an AWS Lambda function is invoked to sign all the .jars and .pom files. Following this, the maven cli is called to publish the artifacts to the sonatype staging repository. A subsequent API call is made to automatically push the artifacts from the sonatype staging repository to the sonatype release repository, before officially synced with the Maven Central repository, ensuring community access.
 
 
-[Image: image.png]
+![2-1-5-flow](images/2-1-5-flow.png)
 
 
 |Jenkins Workflow	|**Duration**	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
-|[distribution-promote-artifacts](https://build.ci.opensearch.org/job/distribution-promote-artifacts/)
-[distribution-promote-repos](https://build.ci.opensearch.org/job/distribution-promote-repos/)
-[distribution-promotion](https://build.ci.opensearch.org/job/distribution-promotion/)
-[distribution-validation](https://build.ci.opensearch.org/job/distribution-validation/)	|5-15min	|S3
-EC2
-  c54xlarge (16cpu/32g total, 4cpu/8g per executor)
-Cloudfront
-Lambda
-Secret Manager
-Route53
-  opensearch.org
-	|Signing Key / Process	|
-|[docker-copy](https://build.ci.opensearch.org/job/docker-copy/)
-[docker-promotion](https://build.ci.opensearch.org/job/docker-promotion/)
-	|5-10min	|EC2
-  m52xlarge (8cpu/32g total & per executor)
-Secret Manager
-ECR
-  https://gallery.ecr.aws/opensearchproject/opensearch
-  https://gallery.ecr.aws/opensearchproject/opensearch-dashboards	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)
-[opensearchproject](https://hub.docker.com/u/opensearchproject) (DockerHub)	|
-|[publish-to-maven](https://build.ci.opensearch.org/job/publish-to-maven/)	|60min	|S3
-EC2
-  c54xlarge (16cpu/32g total, 4cpu/8g per executor)
-Lambda
-Secret Manager
-
-	|Sonatype / Maven Central
-Signing Key / Process	|
+|[distribution-promote-artifacts](https://build.ci.opensearch.org/job/distribution-promote-artifacts/)<br><br>[distribution-promote-repos](https://build.ci.opensearch.org/job/distribution-promote-repos/)<br><br>[distribution-promotion](https://build.ci.opensearch.org/job/distribution-promotion/)<br><br>[distribution-validation](https://build.ci.opensearch.org/job/distribution-validation/)	|5-15min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>Cloudfront<br>Lambda<br>Secret Manager<br>Route53<br>&nbsp;&nbsp;&nbsp;&nbsp;opensearch.org	|Signing Key / Process	|
+|[docker-copy](https://build.ci.opensearch.org/job/docker-copy/)<br><br>[docker-promotion](https://build.ci.opensearch.org/job/docker-promotion/)	|5-10min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>Secret Manager<br>ECR<br>&nbsp;&nbsp;&nbsp;&nbsp;https://gallery.ecr.aws/opensearchproject/opensearch<br>&nbsp;&nbsp;&nbsp;&nbsp;https://gallery.ecr.aws/opensearchproject/opensearch-dashboards	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)<br><br>[opensearchproject](https://hub.docker.com/u/opensearchproject) (DockerHub)	|
+|[publish-to-maven](https://build.ci.opensearch.org/job/publish-to-maven/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>Lambda<br>Secret Manager	|Sonatype / Maven Central<br><br>Signing Key / Process	|
 
 
-
-
-
-## 2.2 Standalone Component Release
+### 2.2 Standalone Component Release
 
 As for **Standalone Component Release**, majority of the workflows are using GitHub Actions. You can get more information by reading this blog: https://opensearch.org/blog/standalone-components-release-process/.
 
 
 
-# 3. Conclusion
+## 3. Conclusion
 
 We welcome community feedback and contributions, not only to improve the OpenSearch Project Release Infrastructure but also to reflect on our current achievements. As part of the open-source community, we are actively seeking new perspectives to review and oversee our progress while embracing our commitment to even greater openness. With your assistance, we are confident that the OpenSearch Project will continue to evolve while delivering high-quality products efficiently to the community.
