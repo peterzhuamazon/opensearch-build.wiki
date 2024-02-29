@@ -128,8 +128,7 @@ The aforementioned GitHub Action periodically checks the status of the "[gradle-
 
 This group consists of workflows that responsible for promoting and releasing production-grade artifacts, for OpenSearch and OpenSearch-Dashboards, across various distributions and corresponding release channels.
 
-##### **2.1.5.2 Distribution-Promotion
-**
+##### **2.1.5.2 Distribution-Promotion**
 The "[distribution-promotion](https://build.ci.opensearch.org/job/distribution-promotion/)" workflow serves as the main trigger for two other workflows: "[distribution-promote-artifacts](https://build.ci.opensearch.org/job/distribution-promote-artifacts/)" for bundled distribution artifacts and "[distribution-promote-repos](https://build.ci.opensearch.org/job/distribution-promote-repos/)" for package repositories.
 
 ##### **2.1.5.3 Distribution-promote-artifacts**
