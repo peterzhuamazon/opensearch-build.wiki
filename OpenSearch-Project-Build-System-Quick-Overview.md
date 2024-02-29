@@ -34,9 +34,8 @@ As for Docker bundled distribution, an additional workflow named "[docker-build]
 ![2-1-1-flow](images/2-1-1-flow.png)
 
 
-|Jenkins Workflow	|Duration	|AWS Resources	|Additonal Resources	|
+|<div style="width:1000px">Jenkins Workflow<div/>	|Duration	|AWS Resources	|<div style="width:1000px">Additonal Resources<div/>	|
 |---	|---	|---	|---	|
-|<img width=1000/> | | |<img width=1000/>
 |[check-for-build](https://build.ci.opensearch.org/job/check-for-build/)	|depend on child workflows	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge	|Individual Component Repos (GitHub)	|
 |[distribution-build-opensearch](https://build.ci.opensearch.org/job/distribution-build-opensearch/)<br><br>[distribution-build-opensearch-dashboards](https://build.ci.opensearch.org/job/distribution-build-opensearch-dashboards/)<br><br>[publish-opensearch-min-snapshots](https://build.ci.opensearch.org/job/publish-opensearch-min-snapshots/)	|60min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;c54xlarge<br>&nbsp;&nbsp;c6g4xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;mac1metal<br>Cloudfront<br>Lambda<br>Secret Manager	|Individual Component Repos  (GitHub)<br>Signing Key / Process (AWS Services)	|
 |[docker-build](https://build.ci.opensearch.org/job/docker-build/)	|About 10min-240min, depend on runs	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>CloudFront<br>Secret Manager	|[opensearchstaging](https://hub.docker.com/u/opensearchstaging) (DockerHub)	|
@@ -56,8 +55,8 @@ The “[bwc-test](https://build.ci.opensearch.org/job/bwc-test/)” and the “[
     * Cluster with 3 nodes on version 1.x 
     * Upgrade 1 node at a time from 1.x to 2.x 
     * Possibility of nodes having mixed versions in the process of the upgrade test
-        
     * Run test against the cluster 
+
 * Full Restart Upgrade Test: 
     * Cluster with 3 nodes on version 1.x 
     * Upgrade all 3 node simultaneously from 1.x to 2.x 
