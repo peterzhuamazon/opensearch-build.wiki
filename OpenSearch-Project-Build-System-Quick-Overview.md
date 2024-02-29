@@ -94,9 +94,7 @@ Once the cluster is up online and in a green state, the workflow utilizes the `o
 
 A comprehensive report is generated and stored for later analysis. Once completed, the data is made available on the [benchmarks page](https://opensearch.org/benchmarks) of the official [opensearch.org](http://opensearch.org/) website for the community to review and check.
 
-<br>
 ![2-1-3-benchmark-page](images/2-1-3-benchmark-page.png)
-<br>
 ![2-1-3-flow](images/2-1-3-flow.png)
 
 
@@ -104,28 +102,25 @@ A comprehensive report is generated and stored for later analysis. Once complete
 |---	|---	|---	|---	|
 |[benchmark-test](https://build.ci.opensearch.org/job/benchmark-test/)	|30min-120min	|S3<br>EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m52xlarge<br>VPC<br>Cloudwatch	|[opensearch-cluster-cdk](https://github.com/opensearch-project/opensearch-cluster-cdk) (GitHub)<br><br>[opensearch-benchmark](https://github.com/opensearch-project/opensearch-benchmark) (GitHub)<br><br>[opensearch-benchmark](https://pypi.org/project/opensearch-benchmark/) (PyPI)	|
 
-### **2.1.4 Gradle-Check Group**
+#### **2.1.4 Gradle-Check Group**
 
 This group consists of the workflow that run Gradle-Check related test cases (heavyweight workflow) for the OpenSearch Core, utilizing [OpenSearch Core](https://github.com/opensearch-project/OpenSearch) repository.
 
-**2.1.4.2 Gradle-Check**
+##### **2.1.4.2 Gradle-Check**
 The "[gradle-check](https://build.ci.opensearch.org/job/gradle-check/)" workflow is utilized to run a set of unit tests, integration tests, and backward-compatibility tests associated with OpenSearch Core code. Due to the extensive amount of tests it consists, the workflow is quite resource-intensive and demands careful attention to ensure successful execution. Originally set up with GitHub Runner, the workflow was subsequently [migrated to Jenkins](https://github.com/opensearch-project/opensearch-build/issues/851) because the default GitHub runner configurations (2CPU/2GB RAM) could not meet its hardware requirements.
-
 
 Initiated by a commit in a PR, which then triggers a GitHub Action, the process subsequently utilizes the Jenkins API to invoke the "[gradle-check](https://build.ci.opensearch.org/job/gradle-check/)" workflow along with relevant metadata, including git reference and platform information. The next steps of the process involves provisioning an EC2 instance (M5 8xlarge for Linux, C5 24xlarge for Windows), connecting to the Jenkins main node as an agent, and cloning the OpenSearch Core repository using the specified git reference. A sequence of environment checks and setups is executed, including the verification of Java installations across versions from JDK8 to JDK21, clearing existing Docker containers, and purging the Gradle cache. Following these preparations, the actual tests are initiated with the command `./gradlew check`.
 
 The aforementioned GitHub Action periodically checks the status of the "[gradle-check](https://build.ci.opensearch.org/job/gradle-check/)" workflow via the Jenkins API. Upon completion of the workflow on Jenkins, it provides the final result of the run as a comment on the associated PR so the contributors can act accordingly. The results have three outcomes: **FAILURE**, **UNSTABLE**, **SUCCESS**.
 
-[Image: image.png][Image: image.png][Image: image.png]
-[Image: image.png]
-
+![2-1-4-gradle-check-success](images/2-1-4-gradle-check-success.png)
+![2-1-4-gradle-check-unstable](images/2-1-4-gradle-check-unstable.png)
+![2-1-4-gradle-check-fail](images/2-1-4-gradle-check-fail.png)
+![2-1-4-flow](images/2-1-4-flow.png)
 
 |Jenkins Workflow	|**Duration**	|AWS Resources	|Additonal Resources	|
 |---	|---	|---	|---	|
-|[gradle-check](https://build.ci.opensearch.org/job/gradle-check/)	|60-80min	|EC2
-  m58xlarge (32cpu/128g total & per executor)
-  c524xlarge (96cpu/384g total & per executor)
-Secret Manager	|[OpenSearch Core](https://github.com/opensearch-project/OpenSearch)	|
+|[gradle-check](https://build.ci.opensearch.org/job/gradle-check/)	|60-80min	|EC2<br>&nbsp;&nbsp;&nbsp;&nbsp;m58xlarge<br>&nbsp;&nbsp;&nbsp;&nbsp;c524xlarge<br>Secret Manager	|[OpenSearch Core](https://github.com/opensearch-project/OpenSearch)	|
 
 
 
